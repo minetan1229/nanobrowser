@@ -1,6 +1,6 @@
 // The product's wiring in the service worker. Listener registration stays synchronous at worker start.
 import './panel';
-import { addFirstShortcuts } from './first-run';
+import { addDefaultProvider, addFirstShortcuts } from './first-run';
 import { listenForPanels } from './panel-port';
 import { RunManager } from './run-manager';
 import { listenForSelections } from './selection';
@@ -31,6 +31,7 @@ chrome.runtime.onInstalled.addListener(details => {
     void recordInstall().catch(error => console.error('[analytics] install failed', error));
   if (details.reason !== 'install' || import.meta.env.WXT_AUTORUN_URL) return;
   void addFirstShortcuts().catch(error => console.error('[install] first shortcut failed', error));
+  void addDefaultProvider().catch(error => console.error('[install] default provider failed', error));
   void chrome.tabs.create({ url: chrome.runtime.getURL('/welcome.html') });
 });
 // Settings → Data → Delete everything goes through the RunManager, which stops running tasks first.

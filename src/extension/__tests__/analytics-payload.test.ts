@@ -159,6 +159,7 @@ describe('schemas', () => {
       COUNT_KEYS.has('model.gpt-5.success'),
     );
     expect(isValidEvent(day({ 'runs.started': 3, 'layer_error.REF_UNKNOWN': 1 }))).toBe(true);
+    expect(isValidEvent(day({ 'provider.kilo': 1, 'setup.providers.kilo': 1, 'model.kilo-auto-free.success': 1 }))).toBe(true);
     // A model the catalogue does not know is never named.
     expect(isValidEvent(day({ 'model.my-private-model.success': 1 }))).toBe(false);
     expect(isValidEvent(day({ 'model.unknown.success': 1 }))).toBe(true);

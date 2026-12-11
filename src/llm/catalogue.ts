@@ -180,6 +180,8 @@ export const rows: CatalogueRow[] = [
   { id: 'qwen3-8-omni', match: /^qwen3\.8-omni-flash(?:-\d{8})?$/, kinds: ['openai-compatible'], ...cloud(1_000_000), reasoning: 'optional', wire: { high: 'xhigh' }, checked: D, source: 'https://docs.qwencloud.com/developer-guides/getting-started/vision-models; https://docs.qwencloud.com/api-reference/chat/openai-chat' },
   { id: 'qwen3-8-2-4t', match: /^qwen3\.8-2\.4t-a95b(?:-\d{8})?$/, kinds: ['openai-compatible'], ...cloud(1_000_000, false), reasoning: 'optional', checked: D, source: 'https://docs.qwencloud.com/developer-guides/getting-started/text-generation-models; https://docs.qwencloud.com/api-reference/chat/openai-chat' },
   { id: 'qwen3-8-cloud', match: /^qwen3\.8-(max(?:-0902)?|flash)(?:-\d{8})?$/, kinds: ['openai-compatible', 'openrouter'], ...cloud(1_000_000), reasoning: 'optional', checked: D, source: 'https://docs.qwencloud.com/developer-guides/getting-started/latest-model; https://docs.qwencloud.com/api-reference/chat/openai-chat' },
+  // Kilo Gateway: https://ai-gateway.kilo.ai/api/v1/models (`kilo-auto/free` becomes `free` after `bareName`)
+  { id: 'kilo-auto-free', match: /^free$/, kinds: ['kilo'], ...cloud(256_000, false), reasoning: 'optional', checked: D, source: 'https://ai-gateway.kilo.ai/api/v1/models (kilo-auto/free)' },
   // Mistral
   { id: 'mistral-cloud', match: /^(mistral-large(-24\d\d|-2512)?$|mistral-medium-(3|3\.1|25\d\d)$)/, ...cloud(128_000), reasoning: 'none', checked: D, source: 'https://openrouter.ai/api/v1/models (no reasoning parameter); Large 4 and Medium 3.5 reason and reach the family row' },
   // Local servers (checked on Ollama; LM Studio takes the same rows): thinking is a switch, mapped from

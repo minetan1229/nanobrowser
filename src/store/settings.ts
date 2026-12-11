@@ -116,6 +116,18 @@ export interface ProviderConfig {
   models: ModelEntry[];
 }
 
+export const DEFAULT_KILO_PROVIDER: ProviderConfig = {
+  id: 'kilo-gateway',
+  kind: 'kilo',
+  name: 'Kilo Gateway',
+  models: [{ name: 'kilo-auto/free' }],
+};
+
+export const DEFAULT_KILO_MODEL: ModelRef = {
+  providerId: DEFAULT_KILO_PROVIDER.id,
+  model: DEFAULT_KILO_PROVIDER.models[0].name,
+};
+
 export const providersStorage = createStorage<ProviderConfig[]>('nb.providers', [], { liveUpdate: true });
 
 /** API keys by provider id. Never exported, never logged, never sent anywhere but to their provider. */

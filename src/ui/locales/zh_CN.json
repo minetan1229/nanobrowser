@@ -410,6 +410,7 @@
   "welcome.model.choose": "模型",
   "welcome.model.typeName": "输入模型名称",
   "welcome.model.use": "测试并使用此模型",
+  "welcome.model.defaultReady": "{provider}（{model}）已就绪，无需 API 密钥即可使用。点击“下一步”继续，或在下方选择其他模型。",
   "welcome.model.ready": "{model} 可以正常使用，已设为你的默认模型。",
   "welcome.model.noTools": "{model} 有回应，但没有调用测试工具，因此无法运行智能体。请选择其他模型。",
   "welcome.model.small": "此模型的上下文窗口为 {tokens} token。建议 16k 或更大：请在服务器中设置更大的上下文。",

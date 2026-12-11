@@ -410,6 +410,7 @@
   "welcome.model.choose": "Model",
   "welcome.model.typeName": "Type the model's name",
   "welcome.model.use": "Test and use this model",
+  "welcome.model.defaultReady": "{provider} ({model}) is ready to use with no API key required. Press Next to continue, or choose another model below.",
   "welcome.model.ready": "{model} works and is now your default model.",
   "welcome.model.noTools": "{model} answered but did not call the test tool, so it cannot run the agent. Choose another model.",
   "welcome.model.small": "This model has a {tokens}-token context window. 16k or more is recommended: set a larger context in the server.",

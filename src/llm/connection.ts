@@ -370,8 +370,13 @@ export async function listModels(
         spec.kind === 'openai'
           ? spec.baseUrl || 'https://api.openai.com/v1'
           : openAICompatibleBaseUrl(spec.kind, spec.baseUrl);
-      const body = await get(`${base}/models`, spec.apiKey ? { authorization: `Bearer ${spec.apiKey}` } : {});
-      entries = ((body.data as ListEntry[]) ?? [])
+      const key = spec.apiKey?.trim();
+      const body = await get(`${base}/models`, key ? { authorization: `Bearer ${key}` } : {});
+      let data = (body.data as ListEntry[]) ?? [];
+      if (spec.kind === 'kilo' && !key) {
+        data = data.filter(m => !('isFree' in m) || m.isFree === true);
+      }
+      entries = data
         .map((m): [string, ListEntry] => [String(m.id), m])
         .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
     }

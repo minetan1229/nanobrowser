@@ -59,6 +59,18 @@ describe('testConnection', () => {
     const r = await testConnection({ kind: 'ollama', modelName: 'qwen3:8b' }, { fetch });
     expect(r).toMatchObject({ ok: false, originRefused: true });
   });
+
+  it('works for Kilo Gateway without an API key using anonymous auth and runs the effort probe', async () => {
+    const authHeaders: Array<string | null> = [];
+    const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
+      authHeaders.push(new Headers(init?.headers).get('authorization'));
+      return toolCallReply();
+    }) as unknown as typeof globalThis.fetch;
+    const r = await testConnection({ kind: 'kilo', modelName: 'kilo-auto/free' }, { fetch });
+    expect(r).toMatchObject({ ok: true, toolCalling: true });
+    // Tool probe + effort probe (kilo is in EFFORT_PROBE_KINDS via CHAT_COMPLETIONS_KINDS).
+    expect(authHeaders).toEqual(['Bearer anonymous', 'Bearer anonymous']);
+  });
 });
 
 /** CRC-32 (IEEE), as AWS's event stream frames carry it. */
@@ -536,6 +548,46 @@ describe('listModels', () => {
       status: 401,
       message: '401 Incorrect API key provided',
       originRefused: false,
+    });
+  });
+
+  it('Kilo Gateway: returns only free models when apiKey is absent or blank, and all models when apiKey is set', async () => {
+    const payload = {
+      data: [
+        { id: 'kilo-auto/free', isFree: true },
+        { id: 'anthropic/claude-sonnet-4', isFree: false },
+        { id: 'z-ai/glm-5:free', isFree: true },
+      ],
+    };
+    for (const apiKey of [undefined, '', '   ']) {
+      const fetch = vi.fn(async (url: string, init: RequestInit) => {
+        expect(url).toBe('https://ai-gateway.kilo.ai/api/v1/models');
+        expect((init.headers as Record<string, string>).authorization).toBeUndefined();
+        return Response.json(payload);
+      }) as unknown as typeof globalThis.fetch;
+      expect(await listModels({ kind: 'kilo', apiKey }, fetch)).toEqual({
+        models: ['kilo-auto/free', 'z-ai/glm-5:free'],
+        hidden: [],
+      });
+    }
+    const authFetch = vi.fn(async (url: string, init: RequestInit) => {
+      expect(url).toBe('https://ai-gateway.kilo.ai/api/v1/models');
+      expect((init.headers as Record<string, string>).authorization).toBe('Bearer my-key');
+      return Response.json(payload);
+    }) as unknown as typeof globalThis.fetch;
+    expect(await listModels({ kind: 'kilo', apiKey: ' my-key ' }, authFetch)).toEqual({
+      models: ['anthropic/claude-sonnet-4', 'kilo-auto/free', 'z-ai/glm-5:free'],
+      hidden: [],
+    });
+  });
+
+  it('Kilo Gateway: passes items through when isFree is absent from the response', async () => {
+    const fetch = vi.fn(async () =>
+      Response.json({ data: [{ id: 'kilo-auto/free' }, { id: 'model-b' }] }),
+    ) as unknown as typeof globalThis.fetch;
+    expect(await listModels({ kind: 'kilo' }, fetch)).toEqual({
+      models: ['kilo-auto/free', 'model-b'],
+      hidden: [],
     });
   });
 });

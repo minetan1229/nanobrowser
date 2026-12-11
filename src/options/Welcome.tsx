@@ -29,7 +29,8 @@ export function Welcome() {
   const settings = useStorage(settingsStorage, DEFAULT_SETTINGS);
   const providers = useStorage(providersStorage, NO_PROVIDERS);
   // Step 2's Next waits for a default model; until then, Set it later goes on.
-  const hasModel = !!findModel(providers, settings.defaultModel);
+  const defaultModel = findModel(providers, settings.defaultModel);
+  const hasModel = !!defaultModel;
   const [step, setStep] = useState(0);
   const tabId = useRef<number | undefined>();
   useEffect(() => void setLanguage(settings.uiLanguage), [settings.uiLanguage]);
@@ -69,17 +70,15 @@ export function Welcome() {
           {step === 0 ? <WelcomeStep /> : step === 2 ? <TipsStep /> : null}
           {/* Kept mounted, so the chosen provider and model are still there after Next and Back. */}
           <div className={step === 1 ? 'flex flex-col gap-6' : 'hidden'}>
-            <ModelStep />
+            <ModelStep defaultModel={defaultModel} />
           </div>
         </main>
         <div className="flex justify-between">
           {step > 0 ? <Button onClick={() => setStep(step - 1)}>{t('welcome.back')}</Button> : <span />}
           {step < STEPS.length - 1 ? (
             <div className="flex gap-2">
-              {step === 1 ? (
-                <Button disabled={hasModel} onClick={() => setStep(step + 1)}>
-                  {t('welcome.later')}
-                </Button>
+              {step === 1 && !hasModel ? (
+                <Button onClick={() => setStep(step + 1)}>{t('welcome.later')}</Button>
               ) : null}
               <Button variant="primary" disabled={step === 1 && !hasModel} onClick={() => setStep(step + 1)}>
                 {t('welcome.next')}
@@ -162,7 +161,7 @@ function WelcomeStep() {
   );
 }
 
-function ModelStep() {
+function ModelStep({ defaultModel }: { defaultModel: { provider: ProviderConfig; model: ModelEntry } | null }) {
   const [choice, setChoice] = useState<'local' | 'cloud' | null>(null);
   const options: Array<{ id: 'local' | 'cloud'; label: MessageKey; hint: MessageKey }> = [
     { id: 'local', label: 'welcome.model.local', hint: 'welcome.model.localHint' },
@@ -170,6 +169,11 @@ function ModelStep() {
   ];
   return (
     <>
+      {defaultModel ? (
+        <Notice tone="ok">
+          {t('welcome.model.defaultReady', { provider: defaultModel.provider.name, model: defaultModel.model.name })}
+        </Notice>
+      ) : null}
       <p>{t('welcome.model.intro')}</p>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t('welcome.step.model')}>
         {options.map(o => (
@@ -192,7 +196,7 @@ function ModelStep() {
 
 const LOCAL: ProviderKind[] = ['ollama', 'lmstudio'];
 // The cloud providers in the welcome page's order, OpenAI first.
-const CLOUD: ProviderKind[] = ['openai', 'anthropic', 'gemini', 'openrouter'];
+const CLOUD: ProviderKind[] = ['kilo', 'openai', 'anthropic', 'gemini', 'openrouter'];
 
 /** Connect to a server or a provider, pick a model, test its tool calling and make it the default. */
 function ModelSetup({ local }: { local: boolean }) {
@@ -308,16 +312,21 @@ function ModelSetup({ local }: { local: boolean }) {
           />
         </SettingsRow>
       ) : (
-        <SettingsRow label={t('models.apiKey')}>
+        <SettingsRow label={info.needsKey ? t('models.apiKey') : t('models.apiKeyOptional')}>
           <div className="flex flex-col gap-2">
-            <KeyInput label={t('models.apiKey')} className="w-72 max-w-full" value={apiKey} onChange={setApiKey} />
+            <KeyInput
+              label={info.needsKey ? t('models.apiKey') : t('models.apiKeyOptional')}
+              className="w-72 max-w-full"
+              value={apiKey}
+              onChange={setApiKey}
+            />
             {info.keyUrl ? <KeyLink href={info.keyUrl} /> : null}
           </div>
         </SettingsRow>
       )}
       <Button
         className="self-end"
-        disabled={busy || (local ? !baseUrl.trim() : !apiKey.trim())}
+        disabled={busy || (local ? !baseUrl.trim() : info.needsKey && !apiKey.trim())}
         onClick={() => void connect()}>
         {busy && !listed ? t('welcome.model.connecting') : t('welcome.model.connect')}
       </Button>

@@ -223,6 +223,26 @@ describe('providers', () => {
     expect(r.url).toBe('https://openrouter.ai/api/v1/chat/completions');
     expect(r.headers.get('x-title')).toBe('Nanobrowser');
   });
+
+  it('Kilo Gateway uses anonymous key when omitted or blank, sends headers and requests usage accounting', async () => {
+    for (const apiKey of [undefined, '', '   ']) {
+      const r = await capture({ kind: 'kilo', modelName: 'kilo-auto/free', apiKey });
+      expect(r.url).toBe('https://ai-gateway.kilo.ai/api/v1/chat/completions');
+      expect(r.headers.get('authorization')).toBe('Bearer anonymous');
+      expect(r.headers.get('http-referer')).toBe('https://nanobrowser.ai');
+      expect(r.headers.get('x-title')).toBe('Nanobrowser');
+      expect(r.body.usage).toEqual({ include: true });
+      const [done] = r.body.tools as Array<{ function: { name: string; strict?: boolean } }>;
+      expect(done.function.name).toBe('done');
+      expect(done.function.strict).not.toBe(true);
+    }
+  });
+
+  it('Kilo Gateway sends the trimmed API key when provided', async () => {
+    const r = await capture({ kind: 'kilo', modelName: 'kilo-auto/free', apiKey: '  kilo-key  ' });
+    expect(r.url).toBe('https://ai-gateway.kilo.ai/api/v1/chat/completions');
+    expect(r.headers.get('authorization')).toBe('Bearer kilo-key');
+  });
 });
 
 describe('redactingFetch', () => {
@@ -298,5 +318,10 @@ describe('helpers', () => {
 
   it("keeps OpenRouter's fixed address, whatever an older card stored", () => {
     expect(openAICompatibleBaseUrl('openrouter', 'https://example.com/v1')).toBe('https://openrouter.ai/api/v1');
+  });
+
+  it("keeps Kilo Gateway's fixed address, ignoring any custom baseUrl", () => {
+    expect(openAICompatibleBaseUrl('kilo')).toBe('https://ai-gateway.kilo.ai/api/v1');
+    expect(openAICompatibleBaseUrl('kilo', 'https://example.com/v1')).toBe('https://ai-gateway.kilo.ai/api/v1');
   });
 });

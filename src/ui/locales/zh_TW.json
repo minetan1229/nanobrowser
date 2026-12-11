@@ -410,6 +410,7 @@
   "welcome.model.choose": "模型",
   "welcome.model.typeName": "輸入模型名稱",
   "welcome.model.use": "測試並使用此模型",
+  "welcome.model.defaultReady": "{provider}（{model}）已就緒，無需 API 金鑰即可使用。點擊「下一步」繼續，或在下方選擇其他模型。",
   "welcome.model.ready": "{model} 可以正常使用，已設為你的預設模型。",
   "welcome.model.noTools": "{model} 有回應，但沒有呼叫測試工具，因此無法執行代理程式。請選擇其他模型。",
   "welcome.model.small": "此模型的上下文視窗為 {tokens} token。建議 16k 或更大：請在伺服器中設定較大的上下文。",

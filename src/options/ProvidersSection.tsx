@@ -42,6 +42,7 @@ interface KindInfo {
 }
 
 export const KINDS: KindInfo[] = [
+  { kind: 'kilo', label: 'Kilo Gateway', needsKey: false, keyUrl: 'https://app.kilo.ai/profile' },
   { kind: 'anthropic', label: 'Anthropic', needsKey: true, keyUrl: 'https://platform.claude.com/settings/keys' },
   { kind: 'openai', label: 'OpenAI', needsKey: true, keyUrl: 'https://platform.openai.com/api-keys' },
   { kind: 'gemini', label: 'Google Gemini', needsKey: true, keyUrl: 'https://aistudio.google.com/apikey' },

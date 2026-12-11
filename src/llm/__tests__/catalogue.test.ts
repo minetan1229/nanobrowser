@@ -173,6 +173,8 @@ const MATRIX: Array<[ProviderKind, string, string | null, ReasoningSupport | und
   ['openai-compatible', 'qwen3.8-omni-flash', 'qwen3-8-omni', 'optional', ['none', 'low', 'medium', 'xhigh']],
   ['openai-compatible', 'qwen3.8-plus', 'qwen-family', 'always', ALWAYS],
   ['openai-compatible', 'qwen3.5-plus', 'qwen-family', 'always', ALWAYS],
+  // Kilo Gateway
+  ['kilo', 'kilo-auto/free', 'kilo-auto-free', 'optional', ALL],
   // Mistral
   ['openai-compatible', 'mistral-large-2512', 'mistral-cloud', 'none', NOTHING],
   ['openrouter', 'mistralai/mistral-medium-3.1', 'mistral-cloud', 'none', NOTHING],
@@ -236,6 +238,7 @@ describe('the catalogue', () => {
   it('tells a cloud endpoint from a local one by kind and host', () => {
     expect(isCloudEndpoint('anthropic')).toBe(true);
     expect(isCloudEndpoint('openrouter')).toBe(true);
+    expect(isCloudEndpoint('kilo')).toBe(true);
     expect(isCloudEndpoint('ollama', 'https://ollama.example.com')).toBe(false);
     expect(isCloudEndpoint('lmstudio')).toBe(false);
     expect(isCloudEndpoint('openai-compatible', 'https://api.deepseek.com/v1')).toBe(true);
@@ -288,6 +291,7 @@ describe('documented model windows and vision (2026-10-10)', () => {
     ['openai-compatible', 'qwen3.8-max', 1_000_000, true],
     ['openrouter', 'qwen/qwen3.8-2.4t-a95b', 1_048_576, false],
     ['ollama', 'qwen3-vl:8b', 262_144, true],
+    ['kilo', 'kilo-auto/free', 256_000, false],
     ['ollama', 'gpt-oss:20b', 131_072, false],
   ];
   it.each(facts)('%s %s', (kind, modelName, contextWindow, vision) => {

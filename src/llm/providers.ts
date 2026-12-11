@@ -8,7 +8,15 @@ import { createOpenAI } from '@ai-sdk/openai';
 import type { LanguageModel } from 'ai';
 
 export type ProviderKind =
-  'anthropic' | 'openai' | 'gemini' | 'openai-compatible' | 'ollama' | 'lmstudio' | 'openrouter' | 'bedrock';
+  | 'anthropic'
+  | 'openai'
+  | 'gemini'
+  | 'openai-compatible'
+  | 'ollama'
+  | 'lmstudio'
+  | 'openrouter'
+  | 'bedrock'
+  | 'kilo';
 
 /** Everything needed to call one model. The key is passed in; src/llm never reads storage. */
 export interface ModelSpec {
@@ -40,6 +48,7 @@ export const DEFAULT_BASE_URLS: Partial<Record<ProviderKind, string>> = {
   ollama: 'http://localhost:11434/v1',
   lmstudio: 'http://localhost:1234/v1',
   openrouter: 'https://openrouter.ai/api/v1',
+  kilo: 'https://ai-gateway.kilo.ai/api/v1',
 };
 
 /**
@@ -51,6 +60,7 @@ export const CHAT_COMPLETIONS_KINDS: readonly ProviderKind[] = [
   'ollama',
   'lmstudio',
   'openrouter',
+  'kilo',
 ];
 
 /**
@@ -144,8 +154,8 @@ export function bedrockProblem(baseUrl?: string, apiKey?: string): string | unde
  */
 export function openAICompatibleBaseUrl(kind: ProviderKind, baseUrl?: string): string | undefined {
   const fallback = DEFAULT_BASE_URLS[kind];
-  // OpenRouter's address is fixed: the card has no field for it.
-  if (kind === 'openrouter') return fallback;
+  // OpenRouter's and Kilo Gateway's addresses are fixed: the card has no field for them.
+  if (kind === 'openrouter' || kind === 'kilo') return fallback;
   const url = (baseUrl?.trim() || fallback)?.replace(/\/+$/, '');
   if (!url) return undefined;
   if (kind === 'ollama' || kind === 'lmstudio') return url.endsWith('/v1') ? url : `${url}/v1`;
@@ -213,15 +223,16 @@ export function createModel(spec: ModelSpec, options: CreateModelOptions = {}): 
       return { spec, model: bedrock(modelName) };
     }
     default: {
-      // Ollama, LM Studio, OpenRouter and any other OpenAI-compatible server: chat completions at the base URL.
-      const accounting = kind === 'openrouter' ? usageAccounting(fetch ?? globalThis.fetch) : null;
+      // Ollama, LM Studio, OpenRouter, Kilo Gateway and any other OpenAI-compatible server: chat completions at the base URL.
+      const isGateway = kind === 'openrouter' || kind === 'kilo';
+      const accounting = isGateway ? usageAccounting(fetch ?? globalThis.fetch) : null;
       const openai = createOpenAI({
-        apiKey: apiKey || kind,
+        apiKey: kind === 'kilo' ? apiKey?.trim() || 'anonymous' : apiKey || kind,
         baseURL: openAICompatibleBaseUrl(kind, spec.baseUrl),
-        ...(kind === 'openrouter'
+        ...(isGateway
           ? { headers: { 'HTTP-Referer': 'https://nanobrowser.ai', 'X-Title': 'Nanobrowser' } }
           : {}),
-        // OpenRouter reports a request's cost in its usage when asked.
+        // OpenRouter and Kilo Gateway report a request's cost in their usage when asked.
         fetch: accounting?.fetch ?? fetch,
       });
       return {
