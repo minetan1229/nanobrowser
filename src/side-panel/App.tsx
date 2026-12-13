@@ -19,6 +19,7 @@ import { newId, putBlob } from '@src/store/conversations';
 import { INITIAL, isActive, reduce } from './state';
 import { Transcript } from './Transcript';
 import { HistoryDrawer } from './History';
+import { ModelSwitcher } from './ModelSwitcher';
 import { Cards, containsCardNumber } from './Cards';
 import { NoticeCard } from './NoticeCard';
 import { WhatsNewCard, useWhatsNew } from './WhatsNewCard';
@@ -88,6 +89,7 @@ export function App() {
   const [draftMode, setDraftMode] = useState<PermissionMode | null>(null);
   const [draftPair, setDraftPair] = useState<LivePair | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [modelSwitcherOpen, setModelSwitcherOpen] = useState(false);
   const shortcuts = useShortcuts();
   const [autoNotice, setAutoNotice] = useState(false);
   /** A message held back because it looks like a card number. */
@@ -475,6 +477,15 @@ export function App() {
           client?.send({ type: 'delete', conversationId: id, closeAgentTabs });
         }}
       />
+      <ModelSwitcher
+        open={modelSwitcherOpen}
+        onOpenChange={setModelSwitcherOpen}
+        providers={providers}
+        apiKeys={apiKeys}
+        currentModel={model}
+        onModel={next => choose({ model: next, reasoning })}
+        onOpenProviders={() => void chrome.tabs.create({ url: chrome.runtime.getURL('/options.html#providers') })}
+      />
       <div role="status" aria-live="polite" className="sr-only">
         {t(`status.${state.status}`)}
       </div>
@@ -592,6 +603,7 @@ export function App() {
         onMode={changeMode}
         reasoning={reasoning}
         onModel={next => choose({ model: next, reasoning })}
+        onManageModels={() => setModelSwitcherOpen(true)}
         onReasoning={next => model && choose({ model, reasoning: next })}
       />
     </div>

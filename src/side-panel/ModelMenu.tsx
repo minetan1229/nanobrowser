@@ -42,6 +42,7 @@ export function ModelMenu({
   running,
   onModel,
   onReasoning,
+  onManage,
 }: {
   models: ModelChoice[];
   model: ModelRef | null;
@@ -50,6 +51,7 @@ export function ModelMenu({
   running: boolean;
   onModel: (model: ModelRef) => void;
   onReasoning: (reasoning: ReasoningEffort) => void;
+  onManage?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -62,7 +64,7 @@ export function ModelMenu({
 
   useEffect(() => {
     if (!open) return;
-    root.current?.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]')?.focus();
+    root.current?.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"], [role="menuitem"]')?.focus();
     const outside = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -87,7 +89,7 @@ export function ModelMenu({
       <button
         ref={button}
         type="button"
-        disabled={!models.length}
+        disabled={!models.length && !onManage}
         aria-label={`${t('composer.model')}: ${label}${showEffort && row ? ` · ${t(`reasoning.${row.shown}`)}` : ''}`}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -127,7 +129,7 @@ export function ModelMenu({
               !(e.target as HTMLElement).closest('[role="radiogroup"]')
             ) {
               e.preventDefault();
-              const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+              const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"]')];
               const at = items.indexOf(document.activeElement as HTMLElement);
               items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
             }
@@ -154,6 +156,20 @@ export function ModelMenu({
             ))}
           </div>
           {row ? <EffortRow row={row} value={reasoning} onReasoning={onReasoning} running={running} /> : null}
+          {onManage ? (
+            <div className={models.length || row ? 'mt-1 border-t border-nb-border pt-1' : ''}>
+              <button
+                type="button"
+                role="menuitem"
+                className="flex w-full items-center rounded-lg px-3 py-1.5 text-left text-nb-fg hover:bg-nb-surface focus-visible:bg-nb-surface focus-visible:outline-none"
+                onClick={() => {
+                  setOpen(false);
+                  onManage();
+                }}>
+                {t('composer.manageModels')}
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

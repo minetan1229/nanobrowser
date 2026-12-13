@@ -166,6 +166,7 @@ export function Composer({
   onStop,
   onMode,
   onModel,
+  onManageModels,
   notice,
   onShareTab,
   sharedTabs = [],
@@ -197,6 +198,7 @@ export function Composer({
   onStop: () => void;
   onMode: (mode: PermissionMode) => void;
   onModel: (model: ModelRef) => void;
+  onManageModels?: () => void;
   notice?: React.ReactNode;
   /** A tab picked with @. */
   onShareTab?: (tab: { tabId: number; title: string }) => void;
@@ -605,6 +607,7 @@ export function Composer({
             running={active}
             onModel={onModel}
             onReasoning={next => onReasoning?.(next)}
+            onManage={onManageModels}
           />
           <span className="flex-1" />
           {transcribe !== undefined ? (
